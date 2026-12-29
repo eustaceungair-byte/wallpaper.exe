@@ -1,0 +1,58 @@
+<Window x:Class="WallpaperApp.PreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Preview · Wallpaper 1.0"
+        Width="1080" Height="720" MinWidth="760" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        WindowState="Maximized"
+        Background="#0C0C0E"
+        KeyDown="Window_KeyDown">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#0C0C0E" BorderBrush="#1C1C22" BorderThickness="0,0,0,1" Padding="20,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left">
+                    <TextBlock x:Name="TxtTitle" FontFamily="{DynamicResource DisplayFontFamily}" FontSize="{DynamicResource AppFontSizeMd}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="620"/>
+                    <TextBlock x:Name="TxtMeta" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="Prev" Style="{StaticResource GhostBtn}" Click="BtnPrev_Click" Margin="0,0,6,0"/>
+                    <Button Content="Next" Style="{StaticResource GhostBtn}" Click="BtnNext_Click" Margin="0,0,10,0"/>
+                    <Button Content="Close" Style="{StaticResource GhostBtn}" Click="BtnClose_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Full-Res Preview Stage -->
+        <Grid Grid.Row="1" Background="#08080A">
+            <Image x:Name="ImgPreview" Stretch="Uniform" Margin="20" RenderOptions.BitmapScalingMode="HighQuality"/>
+        </Grid>
+
+        <!-- Bottom Action Bar with Prominent Delete & Play -->
+        <Border Grid.Row="2" Background="#0C0C0E" BorderBrush="#1C1C22" BorderThickness="0,1,0,0" Padding="20,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtSourceUrl" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}" MaxWidth="380" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    <Button Content="Open Source" Style="{StaticResource GhostBtn}" Padding="10,5" Margin="10,0,0,0" Click="BtnOpenUrl_Click"/>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Play This Wallpaper" Style="{StaticResource PrimaryBtn}" Margin="0,0,10,0" Click="BtnSetFixed_Click"/>
+                    <Button Style="{StaticResource DangerBtn}" Padding="14,7" Click="BtnDelete_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconTrash}" Fill="{DynamicResource DangerBrush}" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Delete" Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

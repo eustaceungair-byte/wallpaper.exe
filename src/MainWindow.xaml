@@ -1,0 +1,404 @@
+<Window x:Class="WallpaperApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Wallpaper 1.0"
+        Width="1310" Height="790" MinWidth="1040" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgCanvasBrush}"
+        Closing="Window_Closing"
+        KeyDown="Window_KeyDown"
+        SizeChanged="Window_SizeChanged"
+        StateChanged="Window_StateChanged"
+        AllowDrop="True"
+        Drop="Window_Drop">
+
+    <Grid x:Name="RootLayoutGrid" UseLayoutRounding="True">
+        <Grid.LayoutTransform>
+            <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1"/>
+        </Grid.LayoutTransform>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="216"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT NAVIGATION RAIL (2 TABS: Library, Settings) -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,18,14,16">
+            <DockPanel>
+                <!-- Official Minimalist Dark Crisp Portrait Crest & Official-Style Logo -->
+                <StackPanel DockPanel.Dock="Top" Margin="4,6,4,22">
+                    <!-- Razor-sharp 256x256 Minimalist Dark Avatar in Circular Metallic Frame -->
+                    <Border Width="68" Height="68" CornerRadius="34" Background="#141317" BorderBrush="{DynamicResource GoldBorderBrush}" BorderThickness="1.5" Padding="2" HorizontalAlignment="Center" Margin="0,0,0,12" UseLayoutRounding="True" SnapsToDevicePixels="True">
+                        <Grid>
+                            <Border CornerRadius="31" BorderBrush="#9E9B95" BorderThickness="1" ClipToBounds="True">
+                                <Image Source="pack://application:,,,/Assets/avatar.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" RenderOptions.EdgeMode="Unspecified"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Original Minimalist Wordmark -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,12"
+                                UseLayoutRounding="True" SnapsToDevicePixels="True"
+                                TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
+                        <TextBlock Text="WALLPAPER" FontFamily="{DynamicResource DisplayFontFamily}" FontSize="13.5" FontWeight="Bold" Foreground="#F2F0EC" VerticalAlignment="Center"/>
+                        <Border CornerRadius="3" Background="#262014" BorderBrush="#7D683A" BorderThickness="1" Padding="4,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="1.0" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource GoldBrush}" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Subtle Metallic Rule with Diamond Center -->
+                    <Grid Height="11" Margin="4,0">
+                        <Rectangle Height="1" Fill="{DynamicResource MetalLineBrush}" VerticalAlignment="Center"/>
+                        <Border Background="#0D0D10" Padding="5,0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Data="{StaticResource IconDiamond}" Fill="{DynamicResource GoldBrush}" Width="6" Height="6" Stretch="Uniform"/>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <!-- 2 Minimal Navigation Items -->
+                <StackPanel DockPanel.Dock="Top">
+                    <RadioButton x:Name="NavLibrary" Style="{StaticResource NavTabStyle}" IsChecked="True" Checked="NavTab_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconFolder}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="2,0,11,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Library" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavSettings" Style="{StaticResource NavTabStyle}" Checked="NavTab_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconSettings}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="2,0,11,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Settings" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+
+                <!-- Footer -->
+                <StackPanel DockPanel.Dock="Bottom" VerticalAlignment="Bottom">
+                    <Button Style="{StaticResource GhostBtn}" Padding="10,7" Margin="0,0,0,6" Click="BtnOpenWallpaperFolder_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconFolder}" Fill="{DynamicResource TextSecondaryBrush}" Width="14" Height="14" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Open wallpaper" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Content="Hide to Tray" Style="{StaticResource GhostBtn}" Padding="10,6" Click="BtnMinimizeToTray_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- MAIN AREA -->
+        <Grid Grid.Column="1" Background="{DynamicResource ObsidianBackdropBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="1"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- TOP STATUS & PLAYBACK BAR -->
+            <Border Grid.Row="0" Background="#0D0D10" Padding="24,12">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="56" Height="34" CornerRadius="3" Background="#17161A" BorderBrush="{DynamicResource GoldBorderBrush}" BorderThickness="1" ClipToBounds="True" Margin="0,0,13,0" Cursor="Hand" MouseLeftButtonUp="CurrentThumb_Click">
+                            <Image x:Name="ImgTopCurrent" Stretch="Uniform" RenderOptions.BitmapScalingMode="Linear"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center" MaxWidth="360">
+                            <TextBlock x:Name="TxtTopTitle" Text="No wallpaper active" FontFamily="{DynamicResource DisplayFontFamily}" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="TxtTopSub" Text="Select a folder to shuffle or a single image to fix" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}" Margin="0,1,0,0"/>
+                        </StackPanel>
+                        <Border x:Name="StatusPill" Background="#1A1814" BorderBrush="#4F442C" BorderThickness="1" CornerRadius="3" Padding="10,4" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconDiamond}" Fill="{DynamicResource GoldBrush}" Width="6" Height="6" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtStatusLabel" Text="Idle" FontSize="{DynamicResource AppFontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource GoldBrush}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel x:Name="TopShuffleControls" DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed">
+                        <Button x:Name="BtnPauseResume" ToolTip="Pause / Resume" Style="{StaticResource GhostBtn}" Padding="10,6" Margin="0,0,6,0" Click="BtnPauseResume_Click">
+                            <Path x:Name="IconPauseResume" Data="{StaticResource IconPause}" Fill="{DynamicResource TextPrimaryBrush}" Width="12" Height="12" Stretch="Uniform"/>
+                        </Button>
+                        <Button Style="{StaticResource PrimaryBtn}" Padding="12,6" Click="BtnNextWallpaper_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Next" Foreground="#F2E4C1" FontSize="{DynamicResource AppFontSizeSm}" FontWeight="SemiBold" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <Path Data="{StaticResource IconNext}" Fill="#F2E4C1" Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Engraved Metallic Hairline Under Top Bar -->
+            <Rectangle Grid.Row="1" Height="1" Fill="{DynamicResource MetalLineBrush}"/>
+
+            <!-- VIEW 1: UNIFIED LIBRARY (URL DOWNLOAD + FOLDERS + FILES + RIGHT DETAILS INSPECTOR) -->
+            <Grid x:Name="ViewLibrary" Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left/Center: URL Bar + Folders & Files -->
+                <Grid Grid.Column="0" Margin="14,14,12,14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- URL Auto-Download Bar (auto-names folder from website domain; also accepts dragged image files) -->
+                    <Border x:Name="UrlDropBar" Grid.Row="0" Background="{DynamicResource CardSurfaceBrush}" BorderBrush="#2D2B31" BorderThickness="1" CornerRadius="5" Padding="10" Margin="0,0,0,10" AllowDrop="True" DragOver="UrlDropBar_DragOver" DragLeave="UrlDropBar_DragLeave" Drop="UrlDropBar_Drop">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Grid Grid.Column="0">
+                                    <TextBox x:Name="TxtUrlInput" Style="{StaticResource AppTextBox}" TextChanged="TxtUrlInput_TextChanged" KeyDown="TxtUrlInput_KeyDown" AllowDrop="True" PreviewDragOver="UrlDropBar_DragOver" PreviewDrop="UrlDropBar_Drop"/>
+                                    <TextBlock x:Name="TxtUrlPlaceholder" Text="Paste website URL to download, or drag images here..." Foreground="{DynamicResource TextMutedBrush}" FontSize="{DynamicResource AppFontSizeSm}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                </Grid>
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button x:Name="BtnCancelScrape" Content="Stop" Style="{StaticResource DangerBtn}" Visibility="Collapsed" Margin="0,0,6,0" Click="BtnCancelScrape_Click"/>
+                                    <Button x:Name="BtnDownloadUrl" Content="Download" Style="{StaticResource PrimaryBtn}" Padding="18,7" Click="BtnDownloadUrl_Click"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Minimalist Dark Victorian Case-File Status Banner (neutral / success / gothic crimson error) -->
+                            <Border x:Name="ScrapeStatusPanel" Visibility="Collapsed" Margin="0,10,0,0" CornerRadius="4" Background="#131215" BorderBrush="#2D2B31" BorderThickness="1" ClipToBounds="True">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="3"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Rectangle x:Name="ScrapeAccentBar" Grid.Column="0" Fill="{DynamicResource GoldBrush}"/>
+                                    <StackPanel Grid.Column="1" Margin="11,8,11,8">
+                                        <DockPanel Margin="0,0,0,5">
+                                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Path x:Name="ScrapeStateCrest" Data="{StaticResource IconDiamond}" Fill="{DynamicResource GoldBrush}" Width="7" Height="7" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtScrapeTitle" Text="SCANNING" Visibility="Collapsed" FontFamily="{DynamicResource DisplayFontFamily}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource GoldBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtScrapeStatus" Text="Scanning..." FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="560" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <Border x:Name="ScrapeStatsPill" DockPanel.Dock="Right" CornerRadius="3" Padding="7,1.5" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <TextBlock x:Name="TxtScrapeStats" Text="0 / 0  (0%)  ·  0.0 / 0.0 MB" FontSize="{DynamicResource AppFontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource GoldBrush}"/>
+                                            </Border>
+                                        </DockPanel>
+                                        <ProgressBar x:Name="ScrapeProgressBar" Height="3.5" Minimum="0" Maximum="100" Value="0" IsIndeterminate="False" Background="#1D1B18" Foreground="{DynamicResource GoldBrush}" BorderThickness="0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Windows File Explorer-style Command Bar -->
+                    <DockPanel Grid.Row="1" Margin="0,0,0,8">
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnBackToRoot" Visibility="Collapsed" Style="{StaticResource GhostBtn}" Padding="9,5" Margin="0,0,8,0" Click="BtnBackToRoot_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconBack}" Fill="{DynamicResource TextPrimaryBrush}" Width="13" Height="13" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Back" FontSize="{DynamicResource AppFontSizeSm}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock x:Name="TxtCurrentSectionTitle" Text="Folders" FontFamily="{DynamicResource DisplayFontFamily}" FontSize="{DynamicResource AppFontSizeMd}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0"/>
+
+                            <!-- Explorer-style Command Buttons: New | Select | All | Play | Rename | Delete -->
+                            <Button x:Name="BtnNewFolder" Style="{StaticResource GhostBtn}" Padding="10,5" Margin="0,0,6,0" ToolTip="Create new folder" Click="BtnNewFolder_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconNewFolder}" Fill="{DynamicResource TextPrimaryBrush}" Width="14" Height="14" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="New" FontSize="{DynamicResource AppFontSizeSm}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="BtnMultiSelect" Focusable="False" Style="{StaticResource GhostBtn}" Padding="10,5" Margin="0,0,6,0" ToolTip="Toggle multi-select mode" Click="BtnMultiSelect_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="TxtMultiSelectIcon" Text="☑" FontSize="12" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtMultiSelectLabel" Text="Select" FontSize="{DynamicResource AppFontSizeSm}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="BtnSelectAll" Focusable="False" Visibility="Collapsed" Style="{StaticResource GhostBtn}" Padding="9,5" Margin="0,0,6,0" ToolTip="Select or deselect all items" Click="BtnSelectAll_Click">
+                                <TextBlock x:Name="TxtSelectAllLabel" Text="All" FontSize="{DynamicResource AppFontSizeSm}" VerticalAlignment="Center"/>
+                            </Button>
+                            <Button x:Name="BtnCmdPlay" Style="{StaticResource GoldBtn}" Padding="11,5" Margin="0,0,6,0" ToolTip="Play selected folder (shuffle) or wallpaper (fixed)" Click="BtnCmdPlay_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconPlay}" Fill="{DynamicResource GoldBrush}" Width="11" Height="11" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Play" Foreground="{DynamicResource GoldBrush}" FontSize="{DynamicResource AppFontSizeSm}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="BtnCmdRename" Style="{StaticResource GhostBtn}" Padding="10,5" Margin="0,0,6,0" ToolTip="Rename selected folder or wallpaper" Click="BtnCmdRename_Click">
+                                <TextBlock Text="Rename" FontSize="{DynamicResource AppFontSizeSm}" VerticalAlignment="Center"/>
+                            </Button>
+                            <Button x:Name="BtnCmdDelete" Style="{StaticResource DangerBtn}" Padding="10,5" ToolTip="Delete selected folder or wallpaper" Click="BtnCmdDelete_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconTrash}" Fill="{DynamicResource DangerBrush}" Width="13" Height="13" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Delete" Foreground="{DynamicResource DangerBrush}" FontSize="{DynamicResource AppFontSizeSm}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Folders / Files Content (Subtle Rounded Dark Container) -->
+                    <Border Grid.Row="2" Background="{DynamicResource CardSurfaceBrush}" BorderBrush="#1F1E24" BorderThickness="1" CornerRadius="8" Padding="4,6,4,6">
+                        <Grid>
+                            <ScrollViewer x:Name="LibraryScrollViewer" FocusVisualStyle="{x:Null}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" SizeChanged="LibraryScrollViewer_SizeChanged">
+                                <UniformGrid x:Name="ContentPanel" Columns="4" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,0,4,0"/>
+                            </ScrollViewer>
+
+                            <Border x:Name="EmptyState" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock x:Name="TxtEmptyTitle" Text="No folders yet" FontFamily="{DynamicResource DisplayFontFamily}" FontSize="{DynamicResource AppFontSizeMd}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtEmptySub" Text="Paste a website URL above to automatically create a folder and download wallpapers." FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}" Margin="0,6,0,0" HorizontalAlignment="Center" TextAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- RIGHT FILE DETAILS INSPECTOR PANEL (Enlarged 348px proportion; Library switches 4x3 <-> 3x3) -->
+                <Border x:Name="DetailsInspectorPanel" Grid.Column="1" Width="348" Visibility="Collapsed"
+                        Background="#0E0D10" BorderBrush="#1F1E24" BorderThickness="1,0,0,0" Padding="20,18">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock DockPanel.Dock="Left" Text="Archive Details" FontFamily="{DynamicResource DisplayFontFamily}" FontSize="{DynamicResource AppFontSizeMd}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <Button DockPanel.Dock="Right" Content="✕" Style="{StaticResource GhostBtn}" Padding="7,2" HorizontalAlignment="Right" Click="BtnCloseInspector_Click"/>
+                            </DockPanel>
+                            <Grid Height="9" Margin="0,0,0,12">
+                                <Rectangle Height="1" Fill="{DynamicResource BrassLineBrush}" VerticalAlignment="Center"/>
+                                <Path Data="{StaticResource IconDiamond}" Fill="{DynamicResource GoldBrush}" Width="6" Height="6" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <!-- Clickable Preview Thumbnail (UniformToFill: fills frame cleanly edge-to-edge) -->
+                            <Border Height="173" CornerRadius="10" Background="{DynamicResource BgTonalBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" ClipToBounds="True" Cursor="Hand" Margin="0,0,0,14" MouseLeftButtonDown="InspectorPreview_MouseDown" MouseLeftButtonUp="InspectorPreview_Click" MouseLeave="InspectorPreview_MouseLeave">
+                                <Image x:Name="ImgInspector" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="Linear"/>
+                            </Border>
+
+                            <!-- Editable Name -->
+                            <TextBlock x:Name="TxtInspectorNameLabel" Text="File Name" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
+                            <DockPanel Margin="0,0,0,14">
+                                <Button DockPanel.Dock="Right" Content="Save" Style="{StaticResource GhostBtn}" Padding="10,5" Margin="6,0,0,0" Click="BtnRenameFile_Click"/>
+                                <TextBox x:Name="TxtInspectorName" Style="{StaticResource AppTextBox}" Padding="8,5" KeyDown="TxtInspectorName_KeyDown"/>
+                            </DockPanel>
+
+                            <!-- Windows Explorer-style Specs -->
+                            <Border Background="{DynamicResource BgCardBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock x:Name="TxtInspectorRow1Label" DockPanel.Dock="Left" Text="Dimensions" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBlock x:Name="TxtInspectorDim" DockPanel.Dock="Right" FontSize="{DynamicResource AppFontSizeSm}" FontWeight="Medium" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock DockPanel.Dock="Left" Text="File Size" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBlock x:Name="TxtInspectorSize" DockPanel.Dock="Right" FontSize="{DynamicResource AppFontSizeSm}" FontWeight="Medium" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock x:Name="TxtInspectorRow3Label" DockPanel.Dock="Left" Text="Format" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBlock x:Name="TxtInspectorFormat" DockPanel.Dock="Right" FontSize="{DynamicResource AppFontSizeSm}" FontWeight="Medium" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                    <DockPanel x:Name="InspectorRowFolder" Margin="0,0,0,8">
+                                        <TextBlock DockPanel.Dock="Left" Text="Folder" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBlock x:Name="TxtInspectorFolder" DockPanel.Dock="Right" FontSize="{DynamicResource AppFontSizeSm}" FontWeight="Medium" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" MaxWidth="172"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock x:Name="TxtInspectorDateLabel" DockPanel.Dock="Left" Text="Added" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBlock x:Name="TxtInspectorDate" DockPanel.Dock="Right" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="URL" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,12,0" VerticalAlignment="Top"/>
+                                        <TextBlock x:Name="TxtInspectorSource" Grid.Column="1" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" TextTrimming="None" TextAlignment="Right" Cursor="Hand" MouseLeftButtonUp="TxtInspectorSource_Click"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Actions -->
+                            <Button x:Name="BtnInspectorPrimary" Content="Play This Wallpaper (Fixed)" Style="{StaticResource PrimaryBtn}" Margin="0,0,0,8" Padding="12,9" Click="BtnInspectorPlayFixed_Click"/>
+                            <Button x:Name="BtnInspectorSecondary" Content="Open Full Preview" Style="{StaticResource GhostBtn}" Margin="0,0,0,8" Padding="12,8" Click="InspectorPreview_Click"/>
+                            <Button Style="{StaticResource DangerBtn}" Padding="12,8" Click="BtnInspectorDelete_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconTrash}" Fill="{DynamicResource DangerBrush}" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtInspectorDeleteLabel" Text="Delete File" Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- VIEW 2: SETTINGS -->
+            <ScrollViewer x:Name="ViewSettings" Grid.Row="2" Margin="32,24" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="660" HorizontalAlignment="Left">
+                    <TextBlock Text="Settings" FontFamily="{DynamicResource DisplayFontFamily}" FontSize="{DynamicResource AppFontSizeLg}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBlock Text="Minimalist Dark typography, desktop display, download filters, and system options." FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,20"/>
+
+                    <!-- Typography -->
+                    <Border Background="{DynamicResource BgCardBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Typography" FontSize="{DynamicResource AppFontSizeMd}" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                            <DockPanel Margin="0,0,0,14">
+                                <TextBlock DockPanel.Dock="Left" Text="Font Family" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="CmbFontFamily" DockPanel.Dock="Right" Width="220" HorizontalAlignment="Right" SelectionChanged="CmbFontFamily_SelectionChanged"/>
+                            </DockPanel>
+                            <DockPanel Margin="0,0,0,6">
+                                <TextBlock DockPanel.Dock="Left" Text="Font Size" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtFontSizeValue" DockPanel.Dock="Right" Text="14 px" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
+                            </DockPanel>
+                            <Slider x:Name="SldFontSize" Minimum="11" Maximum="18" TickFrequency="1" IsSnapToTickEnabled="True" Value="13.5" ValueChanged="SldFontSize_ValueChanged"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Playback & Display -->
+                    <Border Background="{DynamicResource BgCardBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Desktop &amp; Playback" FontSize="{DynamicResource AppFontSizeMd}" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                            <DockPanel Margin="0,0,0,12">
+                                <TextBlock DockPanel.Dock="Left" Text="Fit Style" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="CmbFitStyle" DockPanel.Dock="Right" Width="190" HorizontalAlignment="Right" SelectionChanged="CmbFitStyle_SelectionChanged">
+                                    <ComboBoxItem Content="Fill"/>
+                                    <ComboBoxItem Content="Fit"/>
+                                    <ComboBoxItem Content="Stretch"/>
+                                    <ComboBoxItem Content="Tile"/>
+                                    <ComboBoxItem Content="Center"/>
+                                    <ComboBoxItem Content="Span"/>
+                                </ComboBox>
+                            </DockPanel>
+                            <TextBlock Text="Folder shuffle uses a calm, randomized interval (15–45 minutes) so your desktop stays fresh without changing too often." FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Downloader Filters -->
+                    <Border Background="{DynamicResource BgCardBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="URL Downloader" FontSize="{DynamicResource AppFontSizeMd}" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock DockPanel.Dock="Left" Text="Minimum Resolution" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="CmbMinResolution" DockPanel.Dock="Right" Width="190" HorizontalAlignment="Right" SelectionChanged="ScrapeOption_Changed">
+                                    <ComboBoxItem Content="Any (≥ 300 × 200)"/>
+                                    <ComboBoxItem Content="Standard (≥ 800 × 450)"/>
+                                    <ComboBoxItem Content="HD (≥ 1280 × 720)"/>
+                                    <ComboBoxItem Content="FHD (≥ 1920 × 1080)"/>
+                                </ComboBox>
+                            </DockPanel>
+                            <CheckBox x:Name="ChkLandscapeOnly" Content="Download landscape images only (width &gt; height)" Margin="0,0,0,8" Checked="ScrapeOption_Changed" Unchecked="ScrapeOption_Changed"/>
+                            <CheckBox x:Name="ChkDynamicEdge" Content="Use Edge headless rendering for dynamic JS websites" Checked="ScrapeOption_Changed" Unchecked="ScrapeOption_Changed"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- System -->
+                    <Border Background="{DynamicResource BgCardBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="System" FontSize="{DynamicResource AppFontSizeMd}" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                            <CheckBox x:Name="ChkMinToTray" Content="Minimize to system tray on close" Margin="0,0,0,8" Checked="SystemOption_Changed" Unchecked="SystemOption_Changed"/>
+                            <CheckBox x:Name="ChkAutoStart" Content="Launch automatically on Windows startup" Margin="0,0,0,12" Checked="ChkAutoStart_Changed" Unchecked="ChkAutoStart_Changed"/>
+                            <DockPanel>
+                                <TextBlock x:Name="TxtStoragePath" DockPanel.Dock="Left" FontSize="{DynamicResource AppFontSizeSm}" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" MaxWidth="430" VerticalAlignment="Center"/>
+                                <Button DockPanel.Dock="Right" Content="Exit App" Style="{StaticResource DangerBtn}" HorizontalAlignment="Right" Click="BtnExitApp_Click"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>
